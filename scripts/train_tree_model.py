@@ -2,7 +2,6 @@ import os
 import sys
 import pandas as pd
 import numpy as np
-from sklearn.model_selection import train_test_split
 from xgboost import XGBClassifier
 import joblib
 
@@ -50,16 +49,12 @@ def get_baseline_feature_set(df):
 
 def _time_split_dataframe(df, test_size=0.2):
     train_df, test_df, split_desc = time_aware_train_test_split(df, date_col='GAME_DATE', test_size=test_size)
-    if not train_df.empty and not test_df.empty:
-        return train_df, test_df, split_desc
-
-    train_idx, test_idx = train_test_split(
-        np.arange(len(df)),
-        test_size=test_size,
-        random_state=42,
-        stratify=df['WIN'].astype(int)
-    )
-    return df.iloc[train_idx], df.iloc[test_idx], "stratified random split (fallback)"
+    if train_df.empty or test_df.empty:
+        raise ValueError(
+            "Time-aware split produced an empty fold. Refusing a random shuffle "
+            "on longitudinal game data — mixing past and future rows is leakage."
+        )
+    return train_df, test_df, split_desc
 
 
 def train_tree_model():
@@ -95,9 +90,17 @@ def train_tree_model():
 
     print('XGBoost model metrics (game-level holdout)')
     print('Accuracy:', holdout_metrics.get('accuracy'))
+    print('Precision:', holdout_metrics.get('precision'))
+    print('Recall:', holdout_metrics.get('recall'))
+    print('F1:', holdout_metrics.get('f1'))
     print('ROC-AUC:', holdout_metrics.get('roc_auc'))
     print('Log loss:', holdout_metrics.get('log_loss'))
     print('Brier score:', holdout_metrics.get('brier_score'))
+    if all(k in holdout_metrics for k in ('tn', 'fp', 'fn', 'tp')):
+        print(
+            'Confusion matrix (tn, fp, fn, tp):',
+            (holdout_metrics['tn'], holdout_metrics['fp'], holdout_metrics['fn'], holdout_metrics['tp']),
+        )
     print(f"Eval unit: {holdout_metrics.get('eval_unit')} ({holdout_metrics.get('eval_rows')} rows)")
     calibration_report = write_calibration_report(
         "tree",

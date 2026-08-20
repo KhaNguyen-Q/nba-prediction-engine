@@ -153,6 +153,7 @@ nba-prediction-engine/
 │  ├─ build_inference_features.py
 │  ├─ train_baseline.py / train_tree_model.py / train_automl_challenger.py
 │  ├─ train_player_model.py
+│  ├─ evaluation.py / evaluate_decision_tree.py  # leak-free splits, precision/recall/F1, tree-vs-label scoring
 │  ├─ model_utils.py / model_promotion.py   # Registry & champion promotion
 │  ├─ generate_monitoring_report.py         # Freshness + drift (PSI)
 │  ├─ generate_prediction_quality_report.py # Logged-prediction quality

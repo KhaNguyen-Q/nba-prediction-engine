@@ -50,7 +50,7 @@ Primary docs to update:
 
 - `api/` — FastAPI service layer
 - `config/` — canonical team metadata and location/timezone maps
-- `scripts/` — ingestion, feature engineering, training, monitoring, utilities
+- `scripts/` — ingestion, feature engineering, training, evaluation, monitoring, utilities
 - `streamlit_app.py` — interactive dashboard
 - `data/raw/` — raw ingestion outputs (generated, gitignored)
 - `data/processed/` — engineered datasets (generated, gitignored)
@@ -128,6 +128,19 @@ python scripts/update_pipeline.py
 - Confirm `data/processed/games_with_features.csv` regenerates cleanly.
 - Confirm baseline/tree scripts train and save artifacts under `models/`.
 - Prefer game-level evaluation helpers in `scripts/model_utils.py` for classification metrics.
+- Use `scripts/evaluation.py` for leak-free train/test splits, walk-forward CV, precision/recall/F1, confusion matrices, and reusable decision-tree vs ground-truth-label scoring.
+- Run the evaluation unit tests after changing split or metric code:
+
+```bash
+python -m unittest tests.test_evaluation
+```
+
+- Demo the decision-tree validation pipeline (synthetic 5-parameter labels, no NBA artifacts required):
+
+```bash
+python scripts/evaluate_decision_tree.py --synthetic --param-search
+```
+
 - If you add new data columns, describe them in `README.md`.
 
 ## 8. Adding new features

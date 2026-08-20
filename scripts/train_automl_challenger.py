@@ -139,6 +139,9 @@ def run_automl_challenger():
             continue
         avg = {
             "accuracy": float(np.mean([m["accuracy"] for m in fold_metrics])),
+            "precision": float(np.mean([m.get("precision", float("nan")) for m in fold_metrics])),
+            "recall": float(np.mean([m.get("recall", float("nan")) for m in fold_metrics])),
+            "f1": float(np.mean([m.get("f1", float("nan")) for m in fold_metrics])),
             "roc_auc": float(np.nanmean([m["roc_auc"] for m in fold_metrics])),
             "log_loss": float(np.mean([m["log_loss"] for m in fold_metrics])),
             "brier_score": float(np.mean([m["brier_score"] for m in fold_metrics])),
@@ -149,7 +152,10 @@ def run_automl_challenger():
             "score": score_for_ranking(avg),
             "fold_metrics": fold_metrics,
         })
-        print(f"[{name}] avg log_loss={avg['log_loss']:.4f}, brier={avg['brier_score']:.4f}, auc={avg['roc_auc']:.4f}")
+        print(
+            f"[{name}] avg log_loss={avg['log_loss']:.4f}, brier={avg['brier_score']:.4f}, "
+            f"auc={avg['roc_auc']:.4f}, precision={avg['precision']:.4f}, recall={avg['recall']:.4f}"
+        )
 
     if not leaderboard:
         raise RuntimeError("No valid AutoML challenger candidates were trainable.")
